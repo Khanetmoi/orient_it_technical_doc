@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Plan Technique — Orientation+</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .progress { height: 14px; border-radius: 999px; background: #eef2ff; }
+    .bar { height:100%; border-radius:999px; background: linear-gradient(90deg,#4f46e5,#06b6d4); width:0%; transition: width 500ms ease; }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+  <header class="bg-indigo-700 text-white py-6 shadow">
+    <div class="max-w-6xl mx-auto px-4">
+      <h1 class="text-2xl font-bold">Plan Technique — Orientation+</h1>
+      <p class="text-indigo-200 mt-1">Architecture, modules, phases et tâches exécutables — version interactive pour l'équipe.</p>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto p-6 space-y-6">
+
+    <!-- Overview + progress -->
+    <section class="bg-white rounded-lg shadow p-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-semibold">Vue d'ensemble technique</h2>
+          <p class="text-sm text-gray-600 mt-1">Suivez l'avancement des composants techniques clefs avant le lancement prévu le <strong>20 novembre 2025</strong>.</p>
+        </div>
+        <div class="text-right text-sm">
+          <div id="countdown">-- jours restants</div>
+          <div class="text-gray-400">Objectif : 20 Nov 2025</div>
+        </div>
+      </div>
+
+      <div class="mt-6">
+        <div class="progress w-full"><div id="mainBar" class="bar"></div></div>
+        <div class="flex items-center justify-between mt-2">
+          <div>Progress : <strong id="percent">0%</strong></div>
+          <div>Modules complétés : <strong id="doneCount">0</strong> / <span id="totalCount">0</span></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Architecture & Modules -->
+    <section class="bg-white rounded-lg shadow p-6">
+      <h3 class="font-semibold">Architecture & Choix techniques</h3>
+      <div class="mt-4 grid md:grid-cols-2 gap-6">
+        <div>
+          <h4 class="font-medium">Frontend</h4>
+          <ul class="list-disc ml-5 mt-2 text-sm text-gray-700">
+            <li>Prototype initial : HTML / Tailwind / Vanilla JS (déjà fait)</li>
+            <li>Production : <strong>React</strong> (possiblement <em>Next.js</em>) pour SSR & SEO</li>
+            <li>Charts : Chart.js ou Recharts</li>
+          </ul>
+
+          <h4 class="font-medium mt-4">Backend</h4>
+          <ul class="list-disc ml-5 mt-2 text-sm text-gray-700">
+            <li>Option A : <strong>Node.js + Express / NestJS</strong> (rapide & écosystème JS)</li>
+            <li>Option B : <strong>Django / FastAPI</strong> (Python — bon pour IA)</li>
+            <li>Auth : JWT, refresh tokens</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-medium">Base de données & stockage</h4>
+          <ul class="list-disc ml-5 mt-2 text-sm text-gray-700">
+            <li>PostgreSQL (relations)</li>
+            <li>Redis (cache, sessions, taux-limites)</li>
+            <li>Stockage fichiers : S3 / compatible (avatars, exports)</li>
+          </ul>
+
+          <h4 class="font-medium mt-4">Intégrations</h4>
+          <ul class="list-disc ml-5 mt-2 text-sm text-gray-700">
+            <li>Slack (incoming webhook)</li>
+            <li>WhatsApp (Twilio ou Meta API)</li>
+            <li>Stripe (paiements) + Mobile Money (intégration locale)</li>
+            <li>SendGrid/Mailgun (emails)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Modules checklist -->
+    <section class="bg-white rounded-lg shadow p-6">
+      <h3 class="font-semibold">Modules principaux (cliquables)</h3>
+      <p class="text-sm text-gray-600 mt-1">Cochez chaque module lorsque terminé — la progression technique se mettra à jour.</p>
+
+      <div class="mt-4 grid md:grid-cols-2 gap-4">
+        <div id="modulesList" class="space-y-3"></div>
+        <div>
+          <h4 class="font-medium">Détails / Notes</h4>
+          <textarea id="moduleNote" class="w-full border p-3 rounded h-40 mt-2" placeholder="Écrire une note, ex : décision stack, details d'API..."></textarea>
+          <div class="flex gap-2 mt-2">
+            <button id="saveModuleNote" class="bg-indigo-600 text-white px-4 py-2 rounded">Sauvegarder la note</button>
+            <button id="exportTech" class="border px-4 py-2 rounded">Exporter plan (TXT)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Phases with tasks -->
+    <section class="bg-white rounded-lg shadow p-6">
+      <h3 class="font-semibold">Phases & tâches (exécutables)</h3>
+      <p class="text-sm text-gray-600 mt-1">Découpe en sprints alignés sur la feuille de route produit.</p>
+
+      <div id="phasesContainer" class="mt-4 space-y-4"></div>
+    </section>
+
+    <!-- Team & Notifications -->
+    <section class="bg-white rounded-lg shadow p-6">
+      <h3 class="font-semibold">Notifications d'équipe</h3>
+      <p class="text-sm text-gray-600 mt-1">Configurez les hooks pour Slack et WhatsApp (placeholders sécurisés).</p>
+      <div class="mt-4 grid md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium">Slack Webhook URL</label>
+          <input id="slackUrl" class="w-full border p-2 rounded mt-1" placeholder="https://hooks.slack.com/services/...">
+        </div>
+        <div>
+          <label class="block text-sm font-medium">WhatsApp (Twilio) - From number</label>
+          <input id="waFrom" class="w-full border p-2 rounded mt-1" placeholder="whatsapp:+1415...">
+        </div>
+      </div>
+      <div class="mt-4 flex gap-2">
+        <button id="testNotify" class="bg-green-600 text-white px-4 py-2 rounded">Tester notification (envoi simulé)</button>
+        <button id="saveHooks" class="border px-4 py-2 rounded">Sauvegarder hooks (local)</button>
+      </div>
+      <p class="text-xs text-gray-500 mt-2">Les clés ne seront pas envoyées à un serveur — stock local pour démo.</p>
+    </section>
+
+    <!-- Team journal -->
+    <section class="bg-white rounded-lg shadow p-6">
+      <h3 class="font-semibold">Journal technique</h3>
+      <div class="mt-3 flex gap-3">
+        <input id="techJournalInput" class="flex-1 border p-2 rounded" placeholder="Note équipe...">
+        <button class="bg-indigo-600 text-white px-4 py-2 rounded" onclick="addTechLog()">Ajouter</button>
+      </div>
+      <ul id="techJournalList" class="mt-4 space-y-2 text-sm"></ul>
+    </section>
+
+  </main>
+
+  <script>
+    // --- Data model ---
+    const TARGET = new Date('2025-11-20T12:00:00');
+    const MODULES = [
+      {id:'m1', title:'Frontend React/Next.js', done:false},
+      {id:'m2', title:'Backend API (Node.js / Django)', done:false},
+      {id:'m3', title:'Base de données (Postgres)', done:false},
+      {id:'m4', title:'Auth & Paiement (Stripe / Mobile Money)', done:false},
+      {id:'m5', title:'Simulation & logique coefficients', done:false},
+      {id:'m6', title:'Conseiller IA (rules → v1)', done:false},
+      {id:'m7', title:'Dashboard & suivi notes', done:false},
+      {id:'m8', title:'Integrations (Slack/WhatsApp)', done:false},
+      {id:'m9', title:'Blog & CMS', done:false},
+      {id:'m10', title:'Tests & QA', done:false},
+      {id:'m11', title:'Déploiement & Monitoring', done:false}
+    ];
+
+    const PHASES = [
+      {id:1, title:'Phase 1 — Maquette & Vision', from:'2025-09-01', to:'2025-09-15', tasks:[{t:'Valider maquettes', done:true},{t:'Revue équipe', done:true}]},
+      {id:2, title:'Phase 2 — MVP Frontend', from:'2025-09-16', to:'2025-09-30', tasks:[{t:'Pages principales (Accueil/Simulation/Dashboard)', done:false},{t:'Chart & UI', done:false}]},
+      {id:3, title:'Phase 3 — Backend & DB', from:'2025-10-01', to:'2025-10-15', tasks:[{t:'API auth', done:false},{t:'Endpoints simulation', done:false}]},
+      {id:4, title:'Phase 4 — Premium & Paiement', from:'2025-10-16', to:'2025-10-31', tasks:[{t:'Plans & rôles', done:false},{t:'Integration Stripe', done:false}]},
+      {id:5, title:'Phase 5 — Contenu & Com', from:'2025-11-01', to:'2025-11-10', tasks:[{t:'Rédiger articles blog', done:false},{t:'Campagne réseaux', done:false}]},
+      {id:6, title:'Phase 6 — Pré-Lancement', from:'2025-11-11', to:'2025-11-19', tasks:[{t:'Beta tests', done:false},{t:'Corrections', done:false}]},
+      {id:7, title:'Phase 7 — Lancement', from:'2025-11-20', to:'2025-11-20', tasks:[{t:'Go live', done:false},{t:'Comm de lancement', done:false}]}
+    ];
+
+    // Persisted state keys
+    const KEY_STATE = 'tech_plan_state_v1';
+    const KEY_HOOKS = 'tech_hooks_v1';
+    const KEY_JOURNAL = 'tech_journal_v1';
+
+    // Load / save
+    function loadState(){
+      try{ const raw = localStorage.getItem(KEY_STATE); if(!raw) return {modules:MODULES, phases:PHASES}; return JSON.parse(raw); }catch(e){ return {modules:MODULES, phases:PHASES}; }
+    }
+    function saveState(s){ localStorage.setItem(KEY_STATE, JSON.stringify(s)); }
+
+    let state = loadState();
+
+    // Render modules
+    function renderModules(){
+      const wrap = document.getElementById('modulesList'); wrap.innerHTML='';
+      state.modules.forEach(m => {
+        const div = document.createElement('div');
+        div.className = 'p-3 border rounded flex items-center justify-between';
+        div.innerHTML = `<label class='flex items-center gap-3'><input type='checkbox' ${m.done? 'checked':''} onchange="toggleModule('${m.id}')"><div><div class='font-medium'>${m.title}</div><div class='text-xs text-gray-500'>id:${m.id}</div></div></label><div><button class='text-sm text-indigo-600' onclick="editModule('${m.id}')">Modifier</button></div>`;
+        wrap.appendChild(div);
+      });
+      document.getElementById('totalCount').textContent = state.modules.length;
+      updateProgress();
+    }
+
+    function toggleModule(id){ state.modules = state.modules.map(m=> m.id===id? {...m, done:!m.done} : m); saveState(state); renderModules(); }
+    function editModule(id){ const m = state.modules.find(x=>x.id===id); const note = prompt('Note rapide pour ce module', m.note||''); if(note!==null){ m.note = note; saveState(state); renderModules(); } }
+
+    // notes for modules
+    document.getElementById('saveModuleNote').addEventListener('click', ()=>{
+      const text = document.getElementById('moduleNote').value.trim(); if(!text) return alert('Écris une note.');
+      // attach to first selected module or global log
+      const sel = state.modules.find(m=>m.done===false);
+      const key = 'tech_notes';
+      const notes = JSON.parse(localStorage.getItem(key)||'[]');
+      notes.unshift({date:new Date().toLocaleString(), text});
+      localStorage.setItem(key, JSON.stringify(notes.slice(0,100)));
+      document.getElementById('moduleNote').value=''; alert('Note sauvegardée localement.');
+    });
+
+    document.getElementById('exportTech').addEventListener('click', ()=>{
+      const txt = generateExportText();
+      const blob = new Blob([txt], {type:'text/plain'}); const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='plan_tech_orientation_plus.txt'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    function generateExportText(){
+      let out = 'Plan Technique — Orientation+\n\nModules:\n'; state.modules.forEach(m=> out+=`- ${m.title} [${m.done? 'DONE':'TODO'}] ${m.note? '\n  Note: '+m.note : '' }\n`);
+      out += '\nPhases:\n'; state.phases.forEach(p=>{ out += `- ${p.title} (${p.from} → ${p.to})\n`; p.tasks.forEach(t=> out += `   - [${t.done? 'x':' '}] ${t.t}\n`); });
+      return out;
+    }
+
+    // Render phases
+    function renderPhases(){
+      const container = document.getElementById('phasesContainer'); container.innerHTML='';
+      state.phases.forEach(p=>{
+        const card = document.createElement('div'); card.className='border rounded p-4';
+        let tasksHtml = '<ul class="list-disc ml-5 mt-2 text-sm">';
+        p.tasks.forEach((t, idx)=> tasksHtml += `<li><label class='flex items-center gap-3'><input type='checkbox' ${t.done? 'checked':''} onchange="toggleTask(${p.id},${idx})"> <span>${t.t}</span></label></li>`);
+        tasksHtml += '</ul>';
+        card.innerHTML = `<div class='flex justify-between items-start'><div><div class='font-medium'>${p.title}</div><div class='text-xs text-gray-500'>${p.from} → ${p.to}</div></div><div><button class='text-indigo-600 text-sm' onclick="markPhase(${p.id})">Marquer terminé</button></div></div>${tasksHtml}`;
+        container.appendChild(card);
+      });
+      updateProgress();
+    }
+
+    function toggleTask(phaseId, taskIdx){ state.phases = state.phases.map(p=> p.id===phaseId? {...p, tasks: p.tasks.map((t,i)=> i===taskIdx? {...t, done:!t.done} : t )} : p); saveState(state); renderPhases(); }
+    function markPhase(id){ const p = state.phases.find(x=>x.id===id); p.tasks.forEach(t=> t.done=true); saveState(state); renderPhases(); celebrateModuleDone(); }
+
+    // Progress calculation
+    function updateProgress(){
+      const modulesDone = state.modules.filter(m=>m.done).length;
+      const total = state.modules.length;
+      const percent = Math.round((modulesDone/total)*100);
+      document.getElementById('percent').textContent = percent + '%';
+      document.getElementById('doneCount').textContent = modulesDone;
+      document.getElementById('mainBar').style.width = percent + '%';
+      document.getElementById('totalCount').textContent = total;
+    }
+
+    // Notifications hooks (simulated)
+    document.getElementById('saveHooks').addEventListener('click', ()=>{
+      const payload = { slack: document.getElementById('slackUrl').value.trim(), waFrom: document.getElementById('waFrom').value.trim() };
+      localStorage.setItem(KEY_HOOKS, JSON.stringify(payload)); alert('Hooks sauvegardés localement (demo).');
+    });
+    document.getElementById('testNotify').addEventListener('click', ()=>{
+      const hooks = JSON.parse(localStorage.getItem(KEY_HOOKS) || '{}');
+      const message = `🔔 Test notification — progression ${document.getElementById('percent').textContent}`;
+      if(hooks.slack) console.log('Enverrait à Slack:', hooks.slack, message); else alert('Aucun webhook Slack configuré — voir console pour simulation.');
+    });
+
+    // Celebration small
+    function celebrateModuleDone(){ alert('🎉 Module ou phase marqué terminé — bien joué !'); }
+
+    // Tech Journal
+    function addTechLog(){ const txt = document.getElementById('techJournalInput').value.trim(); if(!txt) return; const list = JSON.parse(localStorage.getItem(KEY_JOURNAL)||'[]'); list.unshift({date:new Date().toLocaleString(), text:txt}); localStorage.setItem(KEY_JOURNAL, JSON.stringify(list)); document.getElementById('techJournalInput').value=''; renderTechJournal(); }
+    function renderTechJournal(){ const list = JSON.parse(localStorage.getItem(KEY_JOURNAL)||'[]'); const ul = document.getElementById('techJournalList'); ul.innerHTML=''; list.forEach(item=>{ const li=document.createElement('li'); li.className='p-2 bg-gray-50 rounded'; li.innerHTML=`<div class="text-xs text-gray-500">${item.date}</div><div>${item.text}</div>`; ul.appendChild(li); }); }
+
+    // Countdown
+    function updateCountdown(){ const now = new Date(); const diff = TARGET - now; if(diff<=0){ document.getElementById('countdown').innerText='Lancé ! 🎉'; return; } const days = Math.floor(diff/(1000*60*60*24)); const hrs = Math.floor((diff%(1000*60*60*24))/(1000*60*60)); document.getElementById('countdown').innerText = `${days}j ${hrs}h restants`; }
+
+    // Init
+    document.addEventListener('DOMContentLoaded', ()=>{
+      renderModules(); renderPhases(); renderTechJournal(); updateProgress(); updateCountdown(); setInterval(updateCountdown, 60*1000);
+    });
+
+  </script>
+</body>
+</html>
